@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 export LC_ALL=C
 
 # parameters and process specifications
@@ -9,7 +10,7 @@ if [ $# -eq 0 ]; then
         echo "github: https://github.com/vargaluca/comprehensive_ctdna_analysis_in_dlbcl"
         echo " "
         echo "usage:"
-        echo "bash phased_variants.sh -o output_dir -i input_file -b input_bam -p call"
+        echo "bash phased_variants.sh -o output_dir -i input_file.csv -b bam_file.bam -p call"
         echo " "
         echo "options:"
         echo "-h, --help                show brief help"
@@ -29,7 +30,7 @@ while test $# -gt 0; do
         echo "github: https://github.com/vargaluca/comprehensive_ctdna_analysis_in_dlbcl"
         echo " "
         echo "usage:"
-        echo "bash phased_variants.sh -o output_dir -i input_file -p call/filter"
+        echo "bash phased_variants.sh -o output_dir -i input_file.csv -b bam_file.bam -p call"
         echo " "
         echo "options:"
         echo "-h, --help                show brief help"
@@ -120,14 +121,17 @@ scripts=$(grep "scripts" $config | cut -f 2 -d ":")
 call() {
 mkdir -p $OUTDIR
 
+#setting variables
 table=$(basename "$INPUT")
 sample_id=$(echo $table | cut -f 1 -d ".")
 outfile=$OUTDIR/$sample_id.unfiltered_pv.csv
 
+#removing outfile if it exists
 if [ -f $outfile ]; then
 rm $outfile
 fi
 
+#running call function
 if [ -f $INPUT ]; then
 
   echo "processing $sample_id"
@@ -150,20 +154,27 @@ fi
 }
 
 filter() {
+#setting variables
 table=$(basename "$INPUT")
 sample_id=$(echo $table | cut -f 1 -d ".")
 outfile=$OUTDIR/$sample_id.filtered_pv.csv
 unfiltered=$OUTDIR/$sample_id.unfiltered_pv.csv
 bamfile=$BAM
 
+#removing outfile if it exists
 if [ -f $outfile ]; then
 rm $outfile
 fi
 
+#if process is only-filter, then rewrite variables
 if [[ $PROCESS == "only-filter" ]]; then
     unfiltered=$INPUT
+    table=$(basename "$INPUT")
+    sample_id=$(echo $table | cut -f 1 -d ".")
+    outfile=$OUTDIR/$sample_id.filtered_pv.csv
 fi
 
+#running filter function
 if [ -f $INPUT ]; then
     if [ -f $BAM ]; then
       echo "filtering cis variants from $table"
@@ -203,11 +214,13 @@ fi
 }
 
 extract() {
+#setting variables
 sample=$(basename "$INPUT" | cut -f 1 -d ".")
 outsam=$OUTDIR/$sample.ctdna.sam
 outbam=$OUTDIR/$sample.ctdna.bam
 sorted=$OUTDIR/$sample.sorted_ctdna.bam
 
+#running extract function
 if [ -f $bamfile ]; then
     if [ -f $INPUT ]; then
       echo "extracting fragments from $sample"
@@ -222,10 +235,10 @@ if [ -f $bamfile ]; then
             region="$chrom:$start-$end"
             depth1=$(echo $line | cut -f 11 -d ",")
             depth2=$(echo $line | cut -f 12 -d ",")
-              #if [[ $(awk -v depth1="$depth1" -v depth2="$depth2" 'BEGIN {if (depth1 == "NA" && depth2 == "NA") {print "TRUE"} else {print "FALSE"}}') == "FALSE" ]]; then
-                $samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | grep $md_tag >> $outsam
-              #fi
+
+            $samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | grep $md_tag >> $outsam
           done
+
       $samtools view -h $outsam | awk '!seen[$0]++' | samtools view -b - > $outbam
       $samtools sort -o $sorted $outbam
       $samtools index $sorted
@@ -239,14 +252,17 @@ fi
 }
 
 recall() {
+#setting variables
 sample=$(basename "$INPUT" | cut -f 1 -d ".")
 liq_sample=$(basename $BAM | cut -f 1 -d ".")
 outfile="$OUTDIR/$liq_sample.recalled_pv.csv"
 
+#removing outfile if it exists
 if [ -f $outfile ]; then
 rm $outfile
 fi
 
+#running recall function
 if [ -f $BAM ]; then
     if [ -f $INPUT ]; then
         if [ -f $CTDNA ]; then
@@ -256,7 +272,7 @@ if [ -f $BAM ]; then
 		      touch $outfile
 		      echo "$headers,called_variants,reads_from_bam" >> $outfile
 
-		      cat $INPUT | tail -n +2 | while read -r line
+		      cat $INPUT | tail -n +2 | while read -r line #looping through lines of the input PV file
 		          do
 			          pattern=$(echo $line | cut -f 24 -d ",")
 			          md_tag=$(echo $line | cut -f 25 -d ",")
@@ -275,7 +291,8 @@ if [ -f $BAM ]; then
                       alt1=$(echo $line | cut -f 9 -d ",")
                       alt2=$(echo $line | cut -f 10 -d ",")
                       line_end=$(echo $line | cut -f 19-25 -d ",")
-
+                      
+                      #finding variants in the corresponding ctDNA file
 					            variant_line1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" \
                       -F ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print $0}' $CTDNA)
 
@@ -305,7 +322,8 @@ if [ -f $BAM ]; then
 
                       vaf2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
                       ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print ($10/$8)*100}' $CTDNA)
-
+                          
+                          #replacing empty variables with "NA"
 					                if [[ -z $t_depth1 ]]; then
 						                  if [[ -z $t_depth2 ]]; then
 						                    t_depth1="NA" t_depth2="NA" t_ref1="NA" t_ref2="NA" t_alt1="NA" t_alt2="NA" filter1="NA" filter2="NA" vaf1=0 vaf2=0
@@ -318,6 +336,7 @@ if [ -f $BAM ]; then
 						                 fi
 					                fi
                       
+                          #counting called variants
                           if [[ $t_depth1 == "NA" ]]; then
                               if [[ $t_depth2 == "NA" ]]; then
                                 variants=0
@@ -333,10 +352,9 @@ if [ -f $BAM ]; then
                           fi
 
                       reads=$($samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | cut -f 1-25 | grep $md_tag | grep -v $pattern.*$pattern | wc -l)
-					            # bam_depth=$(samtools view -f 1 -F 0x400 $BAM $region | wc -l)
 					            full_line="$liq_sample","$line_start","$t_depth1","$t_depth2","$t_ref1","$t_ref2","$t_alt1","$t_alt2","$vaf1","$vaf2","$line_end","$variants","$reads"
              
-                        # getting mode instructions
+                        # getting mode instructions and writing to output
                         if [ -n "${MODE+x}" ]; then
                             if [[ $MODE == "0" ]]; then
                               echo $full_line >> $outfile
@@ -369,7 +387,6 @@ fi
 }
 
 # starting defined process function
-
 if [[ $PROCESS == "call" ]]; then
   call
   filter
@@ -387,6 +404,6 @@ elif [[ $PROCESS == "recall" ]]; then
   recall
   exit 0
 else
-  echo "$PROCESS not recognised"
+  echo "'$PROCESS' process not recognised"
   exit 1
 fi
