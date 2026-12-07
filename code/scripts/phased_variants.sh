@@ -115,7 +115,7 @@ config=$wd/config.txt
 
 Rscript=$(grep "Rscript" $config | cut -f 2 -d ":")
 samtools=$(grep "samtools" $config | cut -f 2 -d ":")
-scripts=$(grep "scripts" $config | cut -f 2 -d ":")
+scripts=$wd/R
 
 # functions
 call() {
