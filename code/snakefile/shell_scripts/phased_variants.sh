@@ -282,6 +282,7 @@ if [ -f $BAM ]; then
 			          region="$chrom:$start-$end"
 				            if [ $(samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | cut -f 1-25 | grep $md_tag | grep -v $pattern.*$pattern | wc -l) -gt 0 ]; then
                       
+                      #setting variables from the PV file line
                       line_start=$(echo $line | cut -f 2-10 -d ",")
 					            gene=$(echo $line | cut -f 3 -d ",")
                       start1=$(echo $line | cut -f 5 -d ",")
