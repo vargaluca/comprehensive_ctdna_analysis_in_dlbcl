@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export LC_ALL=C
 
 # parameters and process specifications
 if [ $# -eq 0 ]; then
@@ -80,12 +81,12 @@ while test $# -gt 0; do
       fi
       shift
       ;;
-    -c|--ct-bam)
+    -m|--mode)
       shift
       if test $# -gt 0; then
-        export CTDNA=$1
+        export MODE=$1
       else
-        echo "no ctDNA variant list specified"
+        echo "no mode specified"
         exit 1
       fi
       shift
@@ -124,7 +125,7 @@ sample_id=$(echo $table | cut -f 1 -d ".")
 outfile=$OUTDIR/$sample_id.unfiltered_pv.csv
 
 if [ -f $outfile ]; then
-echo "" > $outfile
+rm $outfile
 fi
 
 if [ -f $INPUT ]; then
@@ -156,9 +157,7 @@ unfiltered=$OUTDIR/$sample_id.unfiltered_pv.csv
 bamfile=$BAM
 
 if [ -f $outfile ]; then
-echo "" > $outfile
-else
-touch $outfile
+rm $outfile
 fi
 
 if [[ $PROCESS == "only-filter" ]]; then
@@ -240,22 +239,20 @@ fi
 recall() {
 sample=$(basename "$INPUT" | cut -f 1 -d ".")
 liq_sample=$(basename $BAM | cut -f 1 -d ".")
-outfile=$($OUTDIR/$liq_sample.recalled_pv.csv)
+outfile="$OUTDIR/$liq_sample.recalled_pv.csv"
 
 if [ -f $outfile ]; then
-echo "" > $outfile
-else
-touch $outfile
+rm $outfile
 fi
 
 if [ -f $BAM ]; then
     if [ -f $INPUT ]; then
         if [ -f $CTDNA ]; then
 		      echo "getting recurring phased variants from $liq_sample"
-		      headers=$(head -n 1 $file | cut -f 1-25)
+		      headers=$(head -n 1 $INPUT | cut -f 1-25 -d ",")
 
-		      touch $outfolder/$liq_sample.recurring-phased.tsv
-		      echo "$headers,called_variants,bam_depth,reads_from_bam" >> $outfolder/$liq_sample.recurring-phased.tsv
+		      touch $outfile
+		      echo "$headers,called_variants,reads_from_bam" >> $outfile
 
 		      cat $INPUT | tail -n +2 | while read -r line
 		          do
@@ -266,8 +263,8 @@ if [ -f $BAM ]; then
 			          end=$(($(echo $line | cut -f 6 -d ",") + 100))
 			          region="$chrom:$start-$end"
 				            if [ $(samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | cut -f 1-25 | grep $md_tag | grep -v $pattern.*$pattern | wc -l) -gt 0 ]; then
-            
-                      line_start=$(echo $line | cut -f 2-6 -d ",")
+                      
+                      line_start=$(echo $line | cut -f 2-10 -d ",")
 					            gene=$(echo $line | cut -f 3 -d ",")
                       start1=$(echo $line | cut -f 5 -d ",")
                       start2=$(echo $line | cut -f 6 -d ",")
@@ -278,80 +275,84 @@ if [ -f $BAM ]; then
                       line_end=$(echo $line | cut -f 19-25 -d ",")
 
 					            variant_line1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" \
-                      -F ',' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print $0}' $CTDNA)
+                      -F ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print $0}' $CTDNA)
 
 					            t_depth1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" -F \
-                      ',' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print $40}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print $8}' $CTDNA)
 
 					            t_ref1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" -F \
-                      '\t' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print $41}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print $9}' $CTDNA)
 
 					            t_alt1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" -F \
-                      '\t' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print $42}' $CTDNA)
-
-					            filter1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" -F \
-                      '\t' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print $101}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print $10}' $CTDNA)
 
 					            vaf1=$(awk -v gene="$gene" -v start1="$start1" -v ref1="$ref1" -v alt1="$alt1" -F \
-                      '\t' '{if ($2 == gene && $6 == start1 && $12 == ref1 && $13 == alt1) print ($42/$40)*100}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start1 && $5 == ref1 && $6 == alt1) print ($10/$8)*100}' $CTDNA)
 
 					            variant_line2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print $0}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print $0}' $CTDNA)
 
                       t_depth2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print $40}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print $8}' $CTDNA)
 
                       t_ref2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print $41}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print $9}' $CTDNA)
 
                       t_alt2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print $42}' $CTDNA)
-
-                      filter2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print $101}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print $10}' $CTDNA)
 
                       vaf2=$(awk -v gene="$gene" -v start2="$start2" -v ref2="$ref2" -v alt2="$alt2" -F \
-                      '\t' '{if ($2 == gene && $6 == start2 && $12 == ref2 && $13 == alt2) print ($42/$40)*100}' $CTDNA)
+                      ',' '{if ($2 == gene && $4 == start2 && $5 == ref2 && $6 == alt2) print ($10/$8)*100}' $CTDNA)
 
 					                if [[ -z $t_depth1 ]]; then
 						                  if [[ -z $t_depth2 ]]; then
 						                    t_depth1="NA" t_depth2="NA" t_ref1="NA" t_ref2="NA" t_alt1="NA" t_alt2="NA" filter1="NA" filter2="NA" vaf1=0 vaf2=0
-                                variants="0"
 						                  elif [[ ! -z $t_depth2 ]]; then
                                 t_depth1="NA" t_ref1="NA" t_alt1="NA" filter1="NA" vaf1=0
-                                variants="1"
                               fi
 					                elif [[ ! -z $t_depth1 ]]; then
  					                   if [[ -z $t_depth2 ]]; then
 						                   t_depth2="NA" t_ref2="NA" t_alt2="NA" filter2="NA" vaf2=0
-                               variants="1"
 						                 fi
-                          else
-                            variants="2"
 					                fi
-
-                      reads=$($samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | cut -f 1-25 | grep $md_tag | grep -v $pattern.*$pattern | wc -l)
-					            bam_depth=$(samtools view -f 1 -F 0x400 $bamfile $region | wc -l)
-					            full_line="${liq_sample},${line_start},${t_depth1},${t_depth2},${t_ref1},${t_ref2},\
-                                 ${t_alt1},${t_alt2},${vaf1},${vaf2},\
-                                 ${line_end},${variants},${bam_depth},${reads}"
-             
-                      # getting mode instructions
-                          if [[ $MODE == "0" ]]; then
-                            echo $full_line >> $outfolder/$liq_sample.recurring-pv.tsv
-                          elif [[ $MODE == "1" ]]; then
-                              if [[ $variants != "0" ]]; then
-                                echo $full_line >> $outfolder/$liq_sample.recurring-pv.tsv
+                      
+                          if [[ $t_depth1 == "NA" ]]; then
+                              if [[ $t_depth2 == "NA" ]]; then
+                                variants=0
+                              else
+                                variants=1
                               fi
-                          elif [[ $MODE == "2" ]]; then
-                              if [[ $variants == "2" ]]; then
-                                echo $full_line >> $outfolder/$liq_sample.recurring-pv.tsv
-                              fi
-                          else
-                              if [[ $variants != "0" ]]; then
-                                echo $full_line >> $outfolder/$liq_sample.recurring-pv.tsv
+                          elif [[ $t_depth1 != "NA" ]]; then
+                              if [[ $t_depth2 == "NA" ]]; then
+                                variants=1
+                              else
+                                variants=2
                               fi
                           fi
+
+                      reads=$($samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | cut -f 1-25 | grep $md_tag | grep -v $pattern.*$pattern | wc -l)
+					            # bam_depth=$(samtools view -f 1 -F 0x400 $BAM $region | wc -l)
+					            full_line="$liq_sample","$line_start","$t_depth1","$t_depth2","$t_ref1","$t_ref2","$t_alt1","$t_alt2","$vaf1","$vaf2","$line_end","$variants","$reads"
+             
+                        # getting mode instructions
+                        if [ -n "${MODE+x}" ]; then
+                            if [[ $MODE == "0" ]]; then
+                              echo $full_line >> $outfile
+                            elif [[ $MODE == "1" ]]; then
+                                if [ $variants -ne 0 ]; then
+                                  echo $full_line >> $outfile
+                                fi
+                            elif [[ $MODE == "2" ]]; then
+                                if [ $variants -eq 2 ]; then
+                                  echo $full_line >> $outfile
+                                fi
+                            fi
+                        else
+                            if [ $variants -ne 0 ]; then
+                              echo $full_line >> $outfile
+                            fi
+                        fi
+
                      fi
                done
         else
