@@ -204,12 +204,14 @@ fi
 
 extract() {
 sample=$(basename "$INPUT" | cut -f 1 -d ".")
-bamfile=$($BAM)
-#liq_table=$($CTDNA)
+outsam=$OUTDIR/$sample.ctdna.sam
+outbam=$OUTDIR/$sample.ctdna.bam
+sorted=$OUTDIR/$sample.sorted_ctdna.bam
 
 if [ -f $bamfile ]; then
     if [ -f $INPUT ]; then
-      $samtools view -H $bamfile > $OUTDIR/$sample.ctdna.sam
+      echo "extracting fragments from $sample"
+      $samtools view -H $BAM > $outsam
           cat $INPUT | tail -n +2 | while read -r line
           do
             pattern=$(echo $line | cut -f 24 -d ",")
@@ -220,14 +222,14 @@ if [ -f $bamfile ]; then
             region="$chrom:$start-$end"
             depth1=$(echo $line | cut -f 11 -d ",")
             depth2=$(echo $line | cut -f 12 -d ",")
-              if [[ $(awk -v depth1="$depth1" -v depth2="$depth2" 'BEGIN {if (depth1 == "NA" && depth2 == "NA") {print "TRUE"} else {print "FALSE"}}') == "FALSE" ]]; then
-                $samtools view -f 1 -F 0x400 $bamfile $region | grep $pattern | grep $md_tag >> $OUTDIR/$sample.ctdna.sam
-              fi
+              #if [[ $(awk -v depth1="$depth1" -v depth2="$depth2" 'BEGIN {if (depth1 == "NA" && depth2 == "NA") {print "TRUE"} else {print "FALSE"}}') == "FALSE" ]]; then
+                $samtools view -f 1 -F 0x400 $BAM $region | grep $pattern | grep $md_tag >> $outsam
+              #fi
           done
-      $samtools view -h $OUTDIR/$sample.ctdna.sam | awk '!seen[$0]++' | samtools view -b - > $OUTDIR/$sample.ctdna.bam
-      $samtools sort -o $OUTDIR/$sample.sorted.ctdna.bam $OUTDIR/$sample.ctdna.bam
-      $samtools index $OUTDIR/$sample.sorted.ctdna.bam
-      rm $OUTDIR/$sample.sam $OUTDIR/$sample.ctdna.bam
+      $samtools view -h $outsam | awk '!seen[$0]++' | samtools view -b - > $outbam
+      $samtools sort -o $sorted $outbam
+      $samtools index $sorted
+      rm $outsam $outbam
     else
       echo "input pv file not found"
     fi
