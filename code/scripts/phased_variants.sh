@@ -110,11 +110,11 @@ done
 fi
 
 #configuration
-wd=$(pwd)
-config=$wd/config.txt
+set -euo pipefail
 
-Rscript=$(grep "Rscript" $config | cut -f 2 -d ":")
-samtools=$(grep "samtools" $config | cut -f 2 -d ":")
+#loading variables from config.sh
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/config.sh"
 
 # set variable for samtools and Rscript
 pick() {
@@ -129,10 +129,11 @@ pick() {
     return 1
 }
 
+# choose set path from config if working, if not, then use env (for docker)
 samtools="$(pick $samtools "${SAMTOOLS:-}")"
 Rscript="$(pick $Rscript "${RSCRIPT:-}")"
 
-scripts=$wd/R
+scripts=$script_dir/R
 
 # functions
 call() {
@@ -238,7 +239,7 @@ outbam=$OUTDIR/$sample.ctdna.bam
 sorted=$OUTDIR/$sample.sorted_ctdna.bam
 
 #running extract function
-if [ -f $bamfile ]; then
+if [ -f $BAM ]; then
     if [ -f $INPUT ]; then
       echo "extracting fragments from $sample"
       $samtools view -H $BAM > $outsam
