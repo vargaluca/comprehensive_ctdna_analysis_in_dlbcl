@@ -1,7 +1,7 @@
 # Phased variant and ctDNA fragment filtering tool
 _Created as part of the the **Integrative genomic and fragmentomic analysis of cell-free DNA in DLBCL reveals locus- and patient-specific fragmentation patterns associated with progression-free survival** article._
 
-This tool is designed with minimal requirements in mind, so that analysis can be performed without the installation of specialised tools. The scripts utilise data from bam files to determine the allelic orientation of variant pairs in close proximity, such as MD tags and sequence patterns to identify cis-occurring variant pairs. The tool gathers variants in <170bp distance - the approximate length of cfDNA fragments, the determines allelic orientation, recalls PVs from corresponding cfDNA bam files, and extracts ctDNA fragments to a separate bam file.
+This tool is designed with minimal requirements in mind, so that analysis can be performed without the installation of specialised tools. The scripts utilise data from bam files to determine the allelic orientation of variant pairs in close proximity, such as MD tags and sequence patterns to identify cis-occurring variant pairs. The tool gathers variants in <170bp distance - the approximate length of cfDNA fragments, determines allelic orientation, recalls PVs from corresponding cfDNA bam files, and extracts ctDNA fragments to a separate bam file.
 
 Separate processes can create
 - unfiltered PV file (all potential PVs) - *call, only-call*
@@ -26,6 +26,8 @@ Options:
 ```
 
 ## Data processing
+
+For processing, a pre-filtered variant list must be supplied in the correct format (the script will fail with missing data and/or a different order).
 Example input file:
 
 | chromosome | gene | entrez_id | position | reference_allele | tumor_allele | flanking_bps | t_depth | t_ref_count | t_alt_count |
@@ -47,15 +49,18 @@ Example input file:
 | chr3 | BCL6 | 604 | 187461920 | T | G | ATA | 90 | 47 | 43 |
 
 
-For example, third and fourtn BCL6 variants in this table are potential phased variants, as they are <170 bp distance. The *call* process will piece together an unfiltered list of variant pairs that can be called from the respective bam file. The *filter* process then searches the patterns created by *call*: 
-- a search pattern to find likely fragments (GAG.........................................CAC)
+For example, the third and fourtn BCL6 variants in this table are potential phased variants, as they are <170 bp distance. The *call* process will piece together an unfiltered list of variant pairs that can be called from the respective bam file. The *filter* process then searches the patterns created by *call*: 
 
+- a search pattern to find likely fragments (GAG.........................................CAC)\
 The pattern will use flanking bases altered to include mutations and the number of wildcards between them.
 
-- an MD-tag pattern (G43C)
-
+- an MD-tag pattern (G43C)\
 This confirms that the fragments retrieved by the mutation patterns are results of mutation and not wild-type sequences captured by mistake.
-Results of the capture can be output into a separate bam file containing only ctDNA fragments by using *extract*, and can be validated manually using IGV if needed by the *extract* function.
+Results of the capture can be output into a separate bam file containing only ctDNA fragments by using *extract*, and can be validated manually using IGV if needed.
+
+## Configuration:
+The tool requires both Samtools and Rscript to function. In the provided *config.txt* file paths need to be specified.\
+(samtools:/path/to/samtools)
 
 ## Processes:
 ### call
@@ -91,7 +96,7 @@ bash phased_variants.sh -p recall -i /data/filtered_pv.csv -b /data/cfdna.bam -t
 Creates bam file only containing reads with identified PV pairs from the cfDNA sample
 
 Requirements:
-- input (-i): csv file containing PVs created by the "recall" function
+- input (-i): csv file containing PVs created by the *recall* function
 - bam (-b): cfDNA bam file from which PVs are searched
 - outdir (-o): directory where output files are saved
 ```
@@ -101,10 +106,14 @@ bash phased_variants.sh -p extract -i /data/recalled_pv.csv -b /data/cfdna.bam -
 ### only-call
 Outputs a csv file with potential phased variant pairs\
 (has not been checked for allelic position)
+```
+bash phased_variants.sh -p only-call -i /data/variants.csv -o /data/outfolder
+```
 
 ### only-filter
 Outputs a filtered PV file checked for allelic positions\
 (only works with one already existing unfiltered file created by either the *call* or *only-call* function)
-
-
+```
+bash phased_variants.sh -p only-filter -i /data/unfiltered_pv.csv -b /data/tissue.bam -o /data/outfolder
+```
 
