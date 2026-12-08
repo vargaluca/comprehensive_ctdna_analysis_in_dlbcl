@@ -9,11 +9,6 @@ Separate processes can create
 - recalled PV file (identified PVs recalled from cfDNA file) - *recall*
 - ctDNA fragments bam (bam file containing only PV-containing fragments) - *extract*
 
-## Software requirements:
-- samtools (developed with: v1.23)
-- Rscript (developed with: v4.4.1)
-- R packages: dplyr, readr
-
 Options:
 ```
     -h, --help                show brief help
@@ -24,6 +19,12 @@ Options:
     -t, --ct-variants         specify ctdna variants file
     -m, --mode                0, 1, 2 variant requirements for recall function
 ```
+
+## Software requirements:
+- samtools (developed with: v1.23)
+- Rscript (developed with: v4.4.1)
+- R packages: dplyr, readr
+
 ## Installation
 It is recommended to use the associated docker image:
 ```
