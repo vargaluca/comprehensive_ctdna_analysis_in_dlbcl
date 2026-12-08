@@ -24,6 +24,13 @@ Options:
     -t, --ct-variants         specify ctdna variants file
     -m, --mode                0, 1, 2 variant requirements for recall function
 ```
+## Installation
+It is recommended to use the associated docker image:
+```
+docker pull lutstree/phased_variant_capture_tool:v1
+```
+
+It is also possible to use the phased_variants.sh script on its own. In this case, paths to dependencies (samtools, Rscript) need to be specified in the provided config.sh file.
 
 ## Data processing
 
