@@ -67,10 +67,6 @@ The pattern will use flanking bases altered to include mutations and the number 
 This confirms that the fragments retrieved by the mutation patterns are results of mutation and not wild-type sequences captured by mistake.
 Results of the capture can be output into a separate bam file containing only ctDNA fragments by using *extract*, and can be validated manually using IGV if needed.
 
-## Configuration:
-The tool requires both Samtools and Rscript to function. In the provided *config.txt* file paths need to be specified.\
-(samtools:/path/to/samtools)
-
 ## Processes:
 ### call
 Outputs two csv files:
