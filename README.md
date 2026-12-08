@@ -37,7 +37,7 @@ It is also possible to use the phased_variants.sh script on its own. In this cas
 ## Data processing
 
 For processing, a pre-filtered variant list must be supplied in the correct format (the script will fail with missing data and/or a different order).
-Example input file:
+Example input file (comma-delimited csv):
 
 | chromosome | gene | entrez_id | position | reference_allele | tumor_allele | flanking_bps | t_depth | t_ref_count | t_alt_count |
 |------------|------|-----------|----------|------------------|--------------|--------------|---------|-------------|-------------|
