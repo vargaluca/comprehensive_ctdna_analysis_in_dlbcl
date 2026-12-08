@@ -1,3 +1,2 @@
 Rscript:/Library/Frameworks/R.framework/Resources/bin/Rscript
 samtools:/usr/local/bin/samtools
-scripts:/Volumes/Extreme_SSD/comprehensive_ctdna_analysis_in_dlbcl/code/snakefile/R
