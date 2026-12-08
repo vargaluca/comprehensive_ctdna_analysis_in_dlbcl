@@ -29,6 +29,7 @@ It is recommended to use the associated docker image:
 ```
 docker pull lutstree/phased_variant_capture_tool:v1
 ```
+*note for docker desktop app on Apple silicon: set file sharing implementation to gRPC FUSE, as VirtioFS fails to read newly written files*
 
 It is also possible to use the phased_variants.sh script on its own. In this case, paths to dependencies (samtools, Rscript) need to be specified in the provided config.sh file.
 
