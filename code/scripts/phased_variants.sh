@@ -115,6 +115,23 @@ config=$wd/config.txt
 
 Rscript=$(grep "Rscript" $config | cut -f 2 -d ":")
 samtools=$(grep "samtools" $config | cut -f 2 -d ":")
+
+# set variable for samtools and Rscript
+pick() {
+    local candidate
+    for candidate in "$1" "$2"; do
+        if [[ -n "$candidate" ]] && command -v "$candidate" >/dev/null 2>&1; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    echo "Error: neither '$1' nor '$2' is executable" >&2
+    return 1
+}
+
+samtools="$(pick $samtools "${SAMTOOLS:-}")"
+Rscript="$(pick $Rscript "${RSCRIPT:-}")"
+
 scripts=$wd/R
 
 # functions
