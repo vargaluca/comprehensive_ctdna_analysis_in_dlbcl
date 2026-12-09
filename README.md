@@ -73,7 +73,7 @@ Outputs two csv files:
 - unfiltered: containing all potential PV pairs
 - filtered: only containing true PVs confirmed from corresponding bam files
 
-Requirements: 
+Parameters: 
 - input (-i): csv file with pre-filtered variants in the correct format (see example csv)
 - bam (-b): corresponding bam file from which variant calling was performed
 - outdir (-o): directory where output files are saved
@@ -81,13 +81,9 @@ Requirements:
 bash phased_variants.sh -p call -i /data/variants.csv -b /data/tissue.bam -o /data/outfolder
 ```
 ### recall
-Recalls identified PV pairs from corresponding cfDNA bam file and creates an output csv file with variant pairs\
-modes (default: 1):
-- 0: doesn't require variants called from cfDNA
-- 1: requires at least one variant called from cfDNA
-- 2: requires both variants of a pair to be called from cfDNA
+Recalls identified PV pairs from corresponding cfDNA bam file and creates an output csv file with variant pairs.
 
-Requirements:
+Parameters:
 - input (-i): csv file containing filtered PVs created by the *call* function
 - bam (-b): cfDNA bam file from which PVs are searched
 - ctDNA (-t): csv file with pre-filtered variants called from the cfDNA bam file in the correct format (see example csv)
@@ -100,7 +96,7 @@ bash phased_variants.sh -p recall -i /data/filtered_pv.csv -b /data/cfdna.bam -t
 ### extract
 Creates bam file only containing reads with identified PV pairs from the cfDNA sample
 
-Requirements:
+Parameters:
 - input (-i): csv file containing PVs created by the *recall* function
 - bam (-b): cfDNA bam file from which PVs are searched
 - outdir (-o): directory where output files are saved
@@ -111,6 +107,10 @@ bash phased_variants.sh -p extract -i /data/recalled_pv.csv -b /data/cfdna.bam -
 ### only-call
 Outputs a csv file with potential phased variant pairs\
 (has not been checked for allelic position)
+
+Parameters:
+- input (-i): csv file with pre-filtered variants in the correct format (see example csv)
+- outdir (-o): directory where output files are saved
 ```
 bash phased_variants.sh -p only-call -i /data/variants.csv -o /data/outfolder
 ```
@@ -118,6 +118,11 @@ bash phased_variants.sh -p only-call -i /data/variants.csv -o /data/outfolder
 ### only-filter
 Outputs a filtered PV file checked for allelic positions\
 (only works with one already existing unfiltered file created by either the *call* or *only-call* function)
+
+Parameters:
+- input (-i): unfiltered pv csv 
+- bam (-b): corresponding bam file from which variant calling was performed
+- outdir (-o): directory where output files are saved
 ```
 bash phased_variants.sh -p only-filter -i /data/unfiltered_pv.csv -b /data/tissue.bam -o /data/outfolder
 ```
