@@ -25,7 +25,7 @@ Options:
 - Rscript (developed with: v4.4.1)
 - R packages: dplyr, readr
 
-## Installation
+## Installation:
 It is recommended to use the associated docker image:
 ```
 docker pull lutstree/phased_variant_capture_tool:v1
@@ -34,7 +34,7 @@ docker pull lutstree/phased_variant_capture_tool:v1
 
 It is also possible to use the phased_variants.sh script on its own. In this case, paths to dependencies (samtools, Rscript) need to be specified in the provided config.sh file.
 
-## Data processing
+## Data processing:
 
 For processing, a pre-filtered variant list must be supplied in the correct format (the script will fail with missing data and/or a different order).
 Example input file (comma-delimited csv):
